@@ -6,13 +6,11 @@
 #define MAX_DOCTORS 4
 #define STR_LEN 100
 
-// Структура для представления информации о враче
 typedef struct {
     char name[STR_LEN];
     char specialty[STR_LEN];
 } Doctor;
 
-// Структура для представления информации о пациенте
 typedef struct {
     char name[STR_LEN];
     char passport[STR_LEN];
@@ -21,22 +19,18 @@ typedef struct {
     char assigned_doctor[STR_LEN];
 } Patient;
 
-// Функция для очистки буфера ввода (предотвращает зависания при переходе от чисел к строкам)
 void clear_input_buffer() {
     int c;
     while ((c = getchar()) != '\n' && c != EOF);
 }
 
-// Вспомогательная функция для безопасного чтения строки с удалением символа новой строки
 void read_string(char *buffer, int max_len) {
     if (fgets(buffer, max_len, stdin) != NULL) {
-        // Заменяем символ переноса строки на терминальный ноль
         buffer[strcspn(buffer, "\n")] = '\0';
     }
 }
 
 int main() {
-    // Предзаполненный список доступных докторов
     Doctor doctors[MAX_DOCTORS] = {
         {"Иванов Иван Иванович", "Кардиолог"},
         {"Петрова Ольга Васильевна", "Невролог"},
@@ -44,7 +38,6 @@ int main() {
         {"Смирнова Анна Сергеевна", "Педиатр"}
     };
 
-    // Статический массив для хранения пациентов и счетчик
     Patient patients[MAX_PATIENTS];
     int patient_count = 0;
     int choice;
@@ -58,7 +51,6 @@ int main() {
         printf("5. Выход из программы\n");
         printf("Выберите пункт меню: ");
 
-        // Проверка корректности ввода пункта меню
         if (scanf("%d", &choice) != 1) {
             printf("Ошибка ввода. Пожалуйста, введите число от 1 до 5.\n");
             clear_input_buffer();
@@ -68,7 +60,6 @@ int main() {
 
         switch (choice) {
             case 1: {
-                // Регистрация нового пациента
                 if (patient_count >= MAX_PATIENTS) {
                     printf("Ошибка: База данных пациентов переполнена.\n");
                     break;
@@ -92,10 +83,8 @@ int main() {
                 printf("Введите контактный телефон: ");
                 read_string(new_patient.phone, STR_LEN);
 
-                // По умолчанию врач не назначен
                 strcpy(new_patient.assigned_doctor, "Не назначен");
 
-                // Сохранение в массив
                 patients[patient_count] = new_patient;
                 patient_count++;
 
@@ -104,7 +93,6 @@ int main() {
             }
 
             case 2: {
-                // Просмотр списка докторов
                 printf("\n--- Список доступных специалистов ---\n");
                 for (int i = 0; i < MAX_DOCTORS; i++) {
                     printf("%d. Врач: %s | Специальность: %s\n", 
@@ -114,7 +102,6 @@ int main() {
             }
 
             case 3: {
-                // Назначение врача
                 if (patient_count == 0) {
                     printf("База данных пациентов пуста. Сначала зарегистрируйте пациента.\n");
                     break;
@@ -125,7 +112,6 @@ int main() {
                 read_string(search_passport, STR_LEN);
 
                 int patient_index = -1;
-                // Линейный поиск пациента по паспорту
                 for (int i = 0; i < patient_count; i++) {
                     if (strcmp(patients[i].passport, search_passport) == 0) {
                         patient_index = i;
@@ -139,7 +125,6 @@ int main() {
                     printf("Пациент найден: %s\n", patients[patient_index].name);
                     printf("Текущий лечащий врач: %s\n\n", patients[patient_index].assigned_doctor);
 
-                    // Отображение списка врачей для выбора
                     printf("Выберите врача для назначения:\n");
                     for (int i = 0; i < MAX_DOCTORS; i++) {
                         printf("%d. %s (%s)\n", i + 1, doctors[i].name, doctors[i].specialty);
@@ -153,7 +138,6 @@ int main() {
                     }
                     clear_input_buffer();
 
-                    // Копирование ФИО выбранного врача в структуру пациента
                     strcpy(patients[patient_index].assigned_doctor, doctors[doc_choice - 1].name);
                     printf("Врач %s успешно назначен пациенту %s.\n", 
                            doctors[doc_choice - 1].name, patients[patient_index].name);
@@ -162,7 +146,6 @@ int main() {
             }
 
             case 4: {
-                // Вывод базы данных пациентов
                 if (patient_count == 0) {
                     printf("База данных зарегистрированных пациентов пуста.\n");
                 } else {
@@ -181,7 +164,6 @@ int main() {
             }
 
             case 5: {
-                // Выход из программы
                 printf("Выход из системы. Программа завершена.\n");
                 return 0;
             }
